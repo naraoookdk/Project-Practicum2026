@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, CheckCircle2, Crown, Sparkles, Stamp, X } from 'lucide-react';
+import { Award, CheckCircle2, Crown, Stamp, X } from 'lucide-react';
 import type { CelebrationPayload } from '../types';
 import { BADGE_COLOR_CLASSES, BadgeIcon } from './BadgeIcon';
 
@@ -8,7 +8,7 @@ interface CelebrationModalProps {
   onClose: () => void;
 }
 
-// ランク昇格・バッジ獲得・ボーナス達成時に表示する華やかな祝福モーダル
+// ランク昇格・バッジ獲得・ボーナス達成時に表示するクリーンな通知ダイアログ
 export const CelebrationModal: React.FC<CelebrationModalProps> = ({
   payload,
   onClose,
@@ -21,121 +21,133 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      aria-labelledby="celebration-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
     >
-      <div className="animate-pop-in relative w-full max-w-xl overflow-hidden rounded-3xl border-2 border-amber-400/60 bg-gradient-to-b from-[#1E293B] via-[#131C31] to-[#0B0F19] p-7 text-center shadow-[0_0_60px_rgba(251,191,36,0.3)]">
-        {/* 背景の光の輪 */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-amber-400/20 blur-3xl" />
-
+      <div className="relative w-full max-w-xl rounded-2xl border border-[#2A3441] bg-[#161F30] p-6 sm:p-8">
         <button
           type="button"
           onClick={onClose}
           aria-label="閉じる"
-          className="absolute top-4 right-4 rounded-full bg-slate-800/80 p-2 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+          className="absolute top-5 right-5 rounded-lg border border-[#2A3441] bg-[#0D131F] p-2 text-[#94A3B8] transition-colors hover:border-[#38BDF8] hover:text-[#F1F5F9]"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5" strokeWidth={1.75} />
         </button>
 
-        {/* トップアイコン演出 */}
-        <div className="relative mx-auto mb-4 flex h-24 w-24 items-center justify-center">
-          <div className="animate-spin-slow absolute inset-0 rounded-full border-2 border-dashed border-amber-300/60" />
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 shadow-[0_0_30px_rgba(251,191,36,0.65)]">
+        {/* ヘッダー */}
+        <div className="flex items-start gap-4 pr-10">
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${
+              isRankUp
+                ? 'border-[#D97706] bg-[#D97706]/15 text-[#F59E0B]'
+                : 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
+            }`}
+          >
             {isRankUp ? (
-              <Crown className="h-10 w-10" />
+              <Crown className="h-6 w-6" strokeWidth={1.75} />
             ) : (
-              <Sparkles className="h-10 w-10" />
+              <Award className="h-6 w-6" strokeWidth={1.75} />
             )}
+          </div>
+          <div>
+            <p className="text-xs font-bold tracking-wider text-[#94A3B8] uppercase">
+              達成通知
+            </p>
+            <h2
+              id="celebration-modal-title"
+              className="mt-1 text-xl font-bold text-[#F1F5F9] sm:text-2xl"
+            >
+              {payload.title}
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#94A3B8]">
+              {payload.subtitle}
+            </p>
           </div>
         </div>
 
-        <p className="text-xs font-extrabold tracking-widest text-amber-300 uppercase">
-          CONGRATULATIONS!
-        </p>
-        <h2 className="mt-1 text-2xl font-black text-white sm:text-3xl">
-          {payload.title}
-        </h2>
-        <p className="mt-2 text-base text-slate-300">{payload.subtitle}</p>
-
-        {/* 獲得項目カード */}
-        <div className="mt-6 space-y-3 text-left">
+        {/* 獲得内容サマリー */}
+        <div className="mt-6 space-y-3">
           {typeof payload.pointsAdded === 'number' && payload.pointsAdded > 0 && (
-            <div className="flex items-center justify-between rounded-2xl border border-sky-400/40 bg-sky-500/15 px-5 py-3.5">
+            <div className="flex items-center justify-between rounded-xl border border-[#2A3441] bg-[#0D131F] px-5 py-4">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-6 w-6 text-sky-300" />
+                <CheckCircle2
+                  className="h-5 w-5 text-[#38BDF8]"
+                  strokeWidth={1.75}
+                />
                 <div>
-                  <div className="text-sm font-bold text-sky-200">
-                    ポイント獲得！
+                  <div className="text-sm font-bold text-[#F1F5F9]">
+                    ポイント獲得
                   </div>
                   {typeof payload.newTotalPoints === 'number' && (
-                    <div className="text-xs text-slate-300">
+                    <div className="text-xs text-[#94A3B8]">
                       現在の保有ポイント：{payload.newTotalPoints} pt
                     </div>
                   )}
                 </div>
               </div>
-              <span className="text-2xl font-black text-sky-300">
+              <span className="text-xl font-bold text-[#38BDF8] tabular-nums">
                 +{payload.pointsAdded} pt
               </span>
             </div>
           )}
 
           {payload.rankUpTo && (
-            <div className="flex items-center justify-between rounded-2xl border-2 border-amber-400/70 bg-gradient-to-r from-amber-500/25 via-yellow-500/20 to-amber-500/25 px-5 py-4 shadow-[0_0_24px_rgba(251,191,36,0.25)]">
+            <div className="flex items-center justify-between rounded-xl border border-[#D97706] bg-[#D97706]/10 px-5 py-4">
               <div className="flex items-center gap-3">
-                <Crown className="h-7 w-7 text-amber-300" />
+                <Crown className="h-6 w-6 text-[#F59E0B]" strokeWidth={1.75} />
                 <div>
-                  <div className="text-xs font-bold text-amber-200">
-                    RANK UP!
+                  <div className="text-xs font-bold text-[#F59E0B]">
+                    ランク昇格
                   </div>
-                  <div className="text-lg font-black text-white">
-                    シルバー →{' '}
-                    <span className="text-amber-300">
+                  <div className="text-base font-bold text-[#F1F5F9]">
+                    シルバーから{' '}
+                    <span className="text-[#F59E0B]">
                       {payload.rankUpTo}ランク
                     </span>{' '}
-                    に昇格！
+                    へ昇格しました
                   </div>
                 </div>
               </div>
-              <Award className="h-7 w-7 text-amber-300" />
+              <Award className="h-6 w-6 text-[#F59E0B]" strokeWidth={1.75} />
             </div>
           )}
 
           {payload.stampProgress && (
-            <div className="flex items-center justify-between rounded-2xl border border-purple-400/40 bg-purple-500/15 px-5 py-3.5">
+            <div className="flex items-center justify-between rounded-xl border border-[#2A3441] bg-[#0D131F] px-5 py-4">
               <div className="flex items-center gap-3">
-                <Stamp className="h-6 w-6 text-purple-300" />
-                <div className="text-sm font-bold text-purple-100">
-                  来館スタンプが1つ増えました！
+                <Stamp className="h-5 w-5 text-[#38BDF8]" strokeWidth={1.75} />
+                <div className="text-sm font-bold text-[#F1F5F9]">
+                  来館スタンプを1つ獲得しました
                 </div>
               </div>
-              <span className="text-lg font-extrabold text-purple-200">
+              <span className="text-base font-bold text-[#F1F5F9] tabular-nums">
                 {payload.stampProgress.current} / {payload.stampProgress.max} 個
               </span>
             </div>
           )}
 
           {payload.unlockedBadges && payload.unlockedBadges.length > 0 && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {payload.unlockedBadges.map((badge) => {
                 const colors = BADGE_COLOR_CLASSES[badge.accentColor];
                 return (
                   <div
                     key={badge.id}
-                    className={`flex items-center gap-4 rounded-2xl border px-5 py-3.5 ${colors.bg} ${colors.border} ${colors.glow}`}
+                    className="flex items-center gap-4 rounded-xl border border-[#2A3441] bg-[#0D131F] px-5 py-4"
                   >
                     <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${colors.bg} ${colors.border} ${colors.text}`}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${colors.bg} ${colors.border} ${colors.text}`}
                     >
-                      <BadgeIcon iconKey={badge.iconKey} className="h-6 w-6" />
+                      <BadgeIcon iconKey={badge.iconKey} className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-amber-300">
-                        NEW デジタルバッジ獲得！
+                      <div className="text-xs font-bold text-[#10B981]">
+                        新規デジタルバッジ獲得
                       </div>
-                      <div className="text-base font-black text-white">
+                      <div className="text-base font-bold text-[#F1F5F9]">
                         {badge.name}
                       </div>
-                      <div className="text-xs text-slate-300">
+                      <div className="text-xs text-[#94A3B8]">
                         {badge.description}
                       </div>
                     </div>
@@ -146,7 +158,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
           )}
 
           {payload.extraNote && (
-            <div className="rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2.5 text-center text-sm font-medium text-slate-200">
+            <div className="rounded-xl border border-[#2A3441] bg-[#0D131F] px-4 py-3 text-sm text-[#94A3B8]">
               {payload.extraNote}
             </div>
           )}
@@ -155,9 +167,9 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="mt-7 w-full rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 py-3.5 text-lg font-black text-slate-950 shadow-[0_0_25px_rgba(251,191,36,0.45)] transition hover:brightness-105 active:scale-[0.99]"
+          className="mt-6 w-full rounded-lg bg-[#38BDF8] py-3 text-base font-bold text-[#0D131F] transition-colors hover:bg-[#0EA5E9]"
         >
-          やったね！確認してつづける
+          確認して閉じる
         </button>
       </div>
     </div>

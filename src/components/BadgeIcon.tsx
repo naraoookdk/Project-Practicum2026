@@ -7,69 +7,64 @@ interface BadgeIconProps {
   className?: string;
 }
 
-// バッジ種別ごとのアイコン描画ヘルパー
+// バッジ種別ごとの線画アイコン描画ヘルパー（ストローク幅 1.75px で統一）
 export const BadgeIcon: React.FC<BadgeIconProps> = ({
   iconKey,
   className = 'h-6 w-6',
 }) => {
+  const strokeWidth = 1.75;
   switch (iconKey) {
     case 'rocket':
-      return <Rocket className={className} />;
+      return <Rocket className={className} strokeWidth={strokeWidth} />;
     case 'sparkles':
-      return <Sparkles className={className} />;
+      return <Sparkles className={className} strokeWidth={strokeWidth} />;
     case 'rain':
-      return <CloudRain className={className} />;
+      return <CloudRain className={className} strokeWidth={strokeWidth} />;
     case 'qr':
-      return <QrCode className={className} />;
+      return <QrCode className={className} strokeWidth={strokeWidth} />;
     case 'globe':
-      return <Globe className={className} />;
+      return <Globe className={className} strokeWidth={strokeWidth} />;
   }
 };
 
-// バッジのアクセントカラー定義を統一管理
+// バッジのアクセントカラー定義（発光表現を排し、明確な境界線と落ち着いた背景色で統一）
 export const BADGE_COLOR_CLASSES: Record<
   Badge['accentColor'],
   {
     bg: string;
     border: string;
     text: string;
-    glow: string;
     chip: string;
   }
 > = {
   cyan: {
-    bg: 'bg-sky-500/20',
-    border: 'border-sky-400/50',
-    text: 'text-sky-300',
-    glow: 'shadow-[0_0_20px_rgba(56,189,248,0.28)]',
-    chip: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
+    bg: 'bg-[#0EA5E9]/10',
+    border: 'border-[#0EA5E9]/40',
+    text: 'text-[#38BDF8]',
+    chip: 'bg-[#0EA5E9]/15 text-[#38BDF8] border-[#0EA5E9]/40',
   },
   purple: {
-    bg: 'bg-purple-500/20',
-    border: 'border-purple-400/50',
-    text: 'text-purple-300',
-    glow: 'shadow-[0_0_20px_rgba(168,85,247,0.28)]',
-    chip: 'bg-purple-500/20 text-purple-200 border-purple-400/40',
+    bg: 'bg-[#38BDF8]/10',
+    border: 'border-[#38BDF8]/40',
+    text: 'text-[#38BDF8]',
+    chip: 'bg-[#38BDF8]/15 text-[#38BDF8] border-[#38BDF8]/40',
   },
   sky: {
-    bg: 'bg-cyan-500/20',
-    border: 'border-cyan-400/50',
-    text: 'text-cyan-300',
-    glow: 'shadow-[0_0_20px_rgba(34,211,238,0.3)]',
-    chip: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40',
+    bg: 'bg-[#0EA5E9]/10',
+    border: 'border-[#0EA5E9]/40',
+    text: 'text-[#38BDF8]',
+    chip: 'bg-[#0EA5E9]/15 text-[#38BDF8] border-[#0EA5E9]/40',
   },
   amber: {
-    bg: 'bg-amber-500/20',
-    border: 'border-amber-400/50',
-    text: 'text-amber-300',
-    glow: 'shadow-[0_0_20px_rgba(251,191,36,0.32)]',
-    chip: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
+    bg: 'bg-[#D97706]/15',
+    border: 'border-[#D97706]/50',
+    text: 'text-[#F59E0B]',
+    chip: 'bg-[#D97706]/15 text-[#F59E0B] border-[#D97706]/50',
   },
   emerald: {
-    bg: 'bg-emerald-500/20',
-    border: 'border-emerald-400/50',
-    text: 'text-emerald-300',
-    glow: 'shadow-[0_0_20px_rgba(52,211,153,0.28)]',
-    chip: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
+    bg: 'bg-[#10B981]/15',
+    border: 'border-[#10B981]/40',
+    text: 'text-[#10B981]',
+    chip: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40',
   },
 };

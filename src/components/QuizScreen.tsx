@@ -7,9 +7,9 @@ import {
   CheckCircle2,
   Compass,
   Flame,
+  Lightbulb,
   Lock,
   QrCode,
-  Sparkles,
   Star,
   Telescope,
   Ticket,
@@ -96,7 +96,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   challengeGoal,
   ranking,
 }) => {
-  // フィルター条件に一致するクイズを抽出（QR未解放の特別クイズはロック状態として扱うか非表示にし、解放後に表示）
   const visibleQuestions = questions.filter((q) => {
     if (q.isQrSpecial && !qrUnlocked) return false;
     if (gradeFilter !== 'すべて' && q.grade !== gradeFilter) return false;
@@ -139,36 +138,36 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* 左2/3：メインエリア（クイズ機能） */}
-      <section className="space-y-5 lg:col-span-8">
-        {/* デモ用：館内QRクイズ擬似体験バナー（目立つ枠線・バッジ付き） */}
-        <div className="relative overflow-hidden rounded-2xl border-2 border-dashed border-amber-400/75 bg-gradient-to-r from-[#1E293B]/95 via-[#1E293B]/90 to-amber-950/35 p-4 shadow-[0_0_28px_rgba(251,191,36,0.14)]">
+      <section className="space-y-6 lg:col-span-8">
+        {/* 館内QRクイズ擬似体験バナー（デモ用） */}
+        <div className="rounded-xl border border-[#2A3441] bg-[#161F30] p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/50">
-                <QrCode className="h-7 w-7" />
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#2A3441] bg-[#0D131F] text-[#38BDF8]">
+                <QrCode className="h-5 w-5" strokeWidth={1.75} />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black tracking-wide text-slate-950">
-                    DEMO GIMMICK
+                  <span className="rounded border border-[#2A3441] bg-[#0D131F] px-2 py-0.5 text-[11px] font-bold text-[#F1F5F9]">
+                    DEMO
                   </span>
-                  <span className="text-xs font-bold text-amber-200">
-                    展示連動 O2O 体験
+                  <span className="text-xs font-bold text-[#94A3B8]">
+                    館内展示連動コンテンツ
                   </span>
                   {qrUnlocked ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      館内限定クイズ解放中！
+                    <span className="inline-flex items-center gap-1 rounded border border-[#10B981]/40 bg-[#10B981]/10 px-2 py-0.5 text-xs font-bold text-[#10B981]">
+                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      館内限定クイズ解放中
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-300">
-                      <Lock className="h-3 w-3 text-amber-300" />
+                    <span className="inline-flex items-center gap-1 rounded border border-[#2A3441] bg-[#0D131F] px-2 py-0.5 text-xs font-bold text-[#94A3B8]">
+                      <Lock className="h-3 w-3 text-[#F59E0B]" strokeWidth={1.75} />
                       特別クイズ2問がロック中
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-sm font-bold text-white">
-                  遊学館の展示パネルにあるQRコードを読み取って、特別クイズ（+20pt＆限定バッジ）に挑戦しよう！
+                <p className="mt-1.5 text-sm font-medium text-[#F1F5F9]">
+                  遊学館の展示パネルにあるQRコードを読み取ることで、特別クイズ（+20pt・限定バッジ）に挑戦できます。
                 </p>
               </div>
             </div>
@@ -176,45 +175,49 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             <button
               type="button"
               onClick={onOpenQrScanner}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-5 py-3 text-sm font-black text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.45)] transition hover:scale-[1.02] hover:brightness-105 active:scale-[0.99]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[#38BDF8] bg-[#0D131F] px-4 py-2.5 text-sm font-bold text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/10"
             >
-              <Camera className="h-5 w-5" />
-              <span>📷 館内展示のQRコードをスキャン（デモ用）</span>
+              <Camera className="h-4 w-4" strokeWidth={1.75} />
+              <span>館内展示QRスキャン</span>
+              <span className="rounded bg-[#2A3441] px-1.5 py-0.5 text-[10px] font-bold text-[#F1F5F9]">
+                DEMO
+              </span>
             </button>
           </div>
         </div>
 
         {/* 上部フィルター機能 */}
-        <div className="rounded-2xl border border-slate-700/70 bg-[#1E293B]/80 p-5 backdrop-blur-md">
+        <div className="rounded-xl border border-[#2A3441] bg-[#161F30] p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-base font-extrabold text-white">
-              <Compass className="h-5 w-5 text-sky-400" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-[#F1F5F9]">
+              <Compass className="h-5 w-5 text-[#38BDF8]" strokeWidth={1.75} />
               <span>クイズをさがす・しぼりこむ</span>
             </h2>
             <button
               type="button"
               onClick={onToggleBookmarkOnly}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-bold transition-colors ${
                 bookmarkOnly
-                  ? 'border-amber-400 bg-amber-400/20 text-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.25)]'
-                  : 'border-slate-600 bg-slate-800/80 text-slate-300 hover:border-slate-500 hover:text-white'
+                  ? 'border-[#D97706] bg-[#D97706]/15 text-[#F59E0B]'
+                  : 'border-[#2A3441] bg-[#0D131F] text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#F1F5F9]'
               }`}
             >
               <Star
                 className={`h-4 w-4 ${
                   bookmarkOnly
-                    ? 'fill-amber-300 text-amber-300'
-                    : 'text-slate-400'
+                    ? 'fill-[#F59E0B] text-[#F59E0B]'
+                    : 'text-[#94A3B8]'
                 }`}
+                strokeWidth={1.75}
               />
               <span>ブックマークのみ表示（{bookmarkedIds.length}）</span>
             </button>
           </div>
 
           {/* 学年フィルター */}
-          <div className="mt-4 space-y-3">
+          <div className="mt-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="w-24 shrink-0 text-xs font-bold text-slate-400">
+              <span className="w-24 shrink-0 text-xs font-bold text-[#94A3B8]">
                 学年・単元：
               </span>
               <div className="flex flex-wrap gap-2">
@@ -225,10 +228,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                       key={grade}
                       type="button"
                       onClick={() => onChangeGradeFilter(grade)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
                         active
-                          ? 'bg-sky-500 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.45)]'
-                          : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white'
+                          ? 'border-[#38BDF8] bg-[#38BDF8] text-[#0D131F]'
+                          : 'border-[#2A3441] bg-[#0D131F] text-[#94A3B8] hover:border-[#38BDF8]/60 hover:text-[#F1F5F9]'
                       }`}
                     >
                       {grade}
@@ -240,7 +243,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
             {/* ジャンルフィルター */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="w-24 shrink-0 text-xs font-bold text-slate-400">
+              <span className="w-24 shrink-0 text-xs font-bold text-[#94A3B8]">
                 ジャンル：
               </span>
               <div className="flex flex-wrap gap-2">
@@ -251,10 +254,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                       key={genre}
                       type="button"
                       onClick={() => onChangeGenreFilter(genre)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
                         active
-                          ? 'bg-purple-500 text-white shadow-[0_0_12px_rgba(168,85,247,0.45)]'
-                          : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white'
+                          ? 'border-[#38BDF8] bg-[#38BDF8] text-[#0D131F]'
+                          : 'border-[#2A3441] bg-[#0D131F] text-[#94A3B8] hover:border-[#38BDF8]/60 hover:text-[#F1F5F9]'
                       }`}
                     >
                       {genre}
@@ -267,9 +270,9 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
           {/* クイズ切り替えチップ一覧 */}
           {visibleQuestions.length > 0 && (
-            <div className="mt-4 border-t border-slate-700/70 pt-3.5">
-              <div className="mb-2 text-xs font-bold text-slate-400">
-                問題リスト（{visibleQuestions.length}問）— クリックで切り替え：
+            <div className="mt-5 border-t border-[#2A3441] pt-4">
+              <div className="mb-2.5 text-xs font-bold text-[#94A3B8]">
+                問題リスト（{visibleQuestions.length}問）
               </div>
               <div className="flex flex-wrap gap-2">
                 {visibleQuestions.map((q, index) => {
@@ -280,28 +283,34 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                       key={q.id}
                       type="button"
                       onClick={() => onSelectQuizId(q.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
                         isCurrent
-                          ? 'border-sky-400 bg-sky-500/25 text-white ring-1 ring-sky-400/50'
-                          : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:border-slate-500 hover:text-white'
+                          ? 'border-[#38BDF8] bg-[#0D131F] text-[#38BDF8]'
+                          : 'border-[#2A3441] bg-[#0D131F] text-[#94A3B8] hover:border-[#38BDF8]/60 hover:text-[#F1F5F9]'
                       }`}
                     >
                       <span>Q{index + 1}</span>
                       {q.isQrSpecial && (
-                        <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-black text-amber-300">
+                        <span className="rounded bg-[#D97706]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F59E0B]">
                           QR限定
                         </span>
                       )}
                       {q.genre === 'イベント限定' && (
-                        <span className="rounded bg-purple-400/25 px-1.5 py-0.5 text-[10px] font-black text-purple-200">
+                        <span className="rounded bg-[#38BDF8]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#38BDF8]">
                           イベント
                         </span>
                       )}
                       {result?.isCorrect && (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 text-[#10B981]"
+                          strokeWidth={1.75}
+                        />
                       )}
                       {result && !result.isCorrect && (
-                        <XCircle className="h-3.5 w-3.5 text-rose-400" />
+                        <XCircle
+                          className="h-3.5 w-3.5 text-[#EF4444]"
+                          strokeWidth={1.75}
+                        />
                       )}
                     </button>
                   );
@@ -313,27 +322,39 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
         {/* クイズ出題カード */}
         {currentQuiz ? (
-          <div className="rounded-3xl border border-slate-700/80 bg-[#1E293B]/85 p-6 shadow-2xl backdrop-blur-md sm:p-7">
+          <div className="rounded-xl border border-[#2A3441] bg-[#161F30] p-6">
             {/* メタ情報ヘッダー */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {currentQuiz.isQrSpecial && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950">
-                    <QrCode className="h-3.5 w-3.5" />
-                    館内QR限定スペシャル
+                  <span className="inline-flex items-center gap-1 rounded border border-[#D97706] bg-[#D97706]/15 px-2.5 py-1 text-xs font-bold text-[#F59E0B]">
+                    <QrCode className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    館内QR限定
                   </span>
                 )}
-                <span className="rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-200">
+                <span className="rounded border border-[#2A3441] bg-[#0D131F] px-2.5 py-1 text-xs font-bold text-[#F1F5F9]">
                   {currentQuiz.grade}
                 </span>
-                <span className="rounded-full border border-purple-400/40 bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-200">
+                <span className="rounded border border-[#2A3441] bg-[#0D131F] px-2.5 py-1 text-xs font-bold text-[#38BDF8]">
                   {currentQuiz.genre}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-xs font-bold text-amber-300">
-                  難易度：{'★'.repeat(currentQuiz.difficulty)}
-                  {'☆'.repeat(3 - currentQuiz.difficulty)}
+                <span className="inline-flex items-center gap-1 rounded border border-[#2A3441] bg-[#0D131F] px-2.5 py-1 text-xs font-bold text-[#94A3B8]">
+                  <span>難易度</span>
+                  <span className="inline-flex items-center gap-0.5">
+                    {Array.from({ length: 3 }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className={`h-3.5 w-3.5 ${
+                          idx < currentQuiz.difficulty
+                            ? 'fill-[#F59E0B] text-[#F59E0B]'
+                            : 'text-[#2A3441]'
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    ))}
+                  </span>
                 </span>
-                <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-300">
+                <span className="rounded border border-[#10B981]/40 bg-[#10B981]/10 px-2.5 py-1 text-xs font-bold text-[#10B981]">
                   正解で +{currentQuiz.points} pt
                 </span>
               </div>
@@ -342,30 +363,31 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleBookmark(currentQuiz.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-bold transition-colors ${
                   isBookmarked
-                    ? 'border-amber-400/70 bg-amber-400/20 text-amber-200'
-                    : 'border-slate-600 bg-slate-800/80 text-slate-300 hover:border-slate-500 hover:text-white'
+                    ? 'border-[#D97706] bg-[#D97706]/15 text-[#F59E0B]'
+                    : 'border-[#2A3441] bg-[#0D131F] text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#F1F5F9]'
                 }`}
               >
                 <Bookmark
                   className={`h-4 w-4 ${
                     isBookmarked
-                      ? 'fill-amber-300 text-amber-300'
-                      : 'text-slate-400'
+                      ? 'fill-[#F59E0B] text-[#F59E0B]'
+                      : 'text-[#94A3B8]'
                   }`}
+                  strokeWidth={1.75}
                 />
                 <span>{isBookmarked ? '保存済み' : 'ブックマーク'}</span>
               </button>
             </div>
 
             {/* 問題文 */}
-            <h3 className="mt-5 text-xl leading-relaxed font-extrabold text-white sm:text-2xl">
+            <h3 className="mt-6 text-xl leading-[1.6] font-bold text-[#F1F5F9] sm:text-2xl">
               {currentQuiz.question}
             </h3>
 
             {/* 4択の選択肢ボタン */}
-            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {currentQuiz.options.map((option, idx) => {
                 const labels = ['A', 'B', 'C', 'D'];
                 const isAnswered = Boolean(currentResult);
@@ -373,18 +395,18 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                 const isCorrectOption = currentQuiz.correctIndex === idx;
 
                 let buttonStyle =
-                  'border-slate-600/90 bg-slate-800/80 text-slate-100 hover:border-sky-400 hover:bg-sky-500/15 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)]';
+                  'border-[#2A3441] bg-[#0D131F] text-[#F1F5F9] hover:border-[#38BDF8] hover:bg-[#161F30]';
 
                 if (isAnswered) {
                   if (isCorrectOption) {
                     buttonStyle =
-                      'border-emerald-400 bg-emerald-500/20 text-emerald-100 ring-2 ring-emerald-400/50';
+                      'border-[#10B981] bg-[#10B981]/15 text-[#F1F5F9]';
                   } else if (isSelected && !isCorrectOption) {
                     buttonStyle =
-                      'border-rose-400 bg-rose-500/20 text-rose-100 ring-2 ring-rose-400/50';
+                      'border-[#EF4444] bg-[#EF4444]/15 text-[#F1F5F9]';
                   } else {
                     buttonStyle =
-                      'border-slate-700/70 bg-slate-900/50 text-slate-400 opacity-70';
+                      'border-[#2A3441] bg-[#0D131F]/60 text-[#94A3B8] opacity-60';
                   }
                 }
 
@@ -394,25 +416,31 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                     type="button"
                     disabled={isAnswered}
                     onClick={() => onAnswerQuiz(currentQuiz, idx)}
-                    className={`flex items-center gap-3.5 rounded-2xl border-2 px-5 py-4 text-left text-base font-bold transition-all sm:text-lg ${buttonStyle}`}
+                    className={`flex items-center gap-3.5 rounded-xl border px-5 py-4 text-left text-base font-bold transition-colors ${buttonStyle}`}
                   >
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
                         isAnswered && isCorrectOption
-                          ? 'bg-emerald-400 text-slate-950'
+                          ? 'bg-[#10B981] text-[#0D131F]'
                           : isAnswered && isSelected && !isCorrectOption
-                            ? 'bg-rose-400 text-slate-950'
-                            : 'bg-slate-700 text-sky-300'
+                            ? 'bg-[#EF4444] text-[#F1F5F9]'
+                            : 'border border-[#2A3441] bg-[#161F30] text-[#38BDF8]'
                       }`}
                     >
                       {labels[idx]}
                     </span>
-                    <span className="flex-1">{option}</span>
+                    <span className="flex-1 leading-snug">{option}</span>
                     {isAnswered && isCorrectOption && (
-                      <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+                      <CheckCircle2
+                        className="h-5 w-5 shrink-0 text-[#10B981]"
+                        strokeWidth={2}
+                      />
                     )}
                     {isAnswered && isSelected && !isCorrectOption && (
-                      <XCircle className="h-6 w-6 shrink-0 text-rose-400" />
+                      <XCircle
+                        className="h-5 w-5 shrink-0 text-[#EF4444]"
+                        strokeWidth={2}
+                      />
                     )}
                   </button>
                 );
@@ -421,71 +449,83 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
             {/* 解答後の解説＆O2O展示誘導エリア */}
             {currentResult && (
-              <div className="animate-pop-in mt-6 space-y-4 border-t border-slate-700/80 pt-6">
+              <div className="mt-6 space-y-4 border-t border-[#2A3441] pt-6">
                 {/* 判定＆解説ボックス */}
                 <div
-                  className={`rounded-2xl border p-5 ${
+                  className={`rounded-xl border p-6 ${
                     currentResult.isCorrect
-                      ? 'border-emerald-400/60 bg-emerald-500/10'
-                      : 'border-rose-400/60 bg-rose-500/10'
+                      ? 'border-[#10B981]/60 bg-[#10B981]/10'
+                      : 'border-[#EF4444]/60 bg-[#EF4444]/10'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       {currentResult.isCorrect ? (
-                        <CheckCircle2 className="h-7 w-7 text-emerald-400" />
+                        <CheckCircle2
+                          className="h-6 w-6 text-[#10B981]"
+                          strokeWidth={2}
+                        />
                       ) : (
-                        <XCircle className="h-7 w-7 text-rose-400" />
+                        <XCircle
+                          className="h-6 w-6 text-[#EF4444]"
+                          strokeWidth={2}
+                        />
                       )}
                       <span
-                        className={`text-xl font-black ${
+                        className={`text-lg font-bold ${
                           currentResult.isCorrect
-                            ? 'text-emerald-300'
-                            : 'text-rose-300'
+                            ? 'text-[#10B981]'
+                            : 'text-[#EF4444]'
                         }`}
                       >
                         {currentResult.isCorrect
-                          ? `大正解！ +${currentQuiz.points} pt ゲット！`
-                          : 'おしい！解説を読んでみよう'}
+                          ? `正解（+${currentQuiz.points} pt 獲得）`
+                          : '不正解・解説を確認しましょう'}
                       </span>
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 px-3.5 py-1.5 text-sm font-bold text-amber-300">
-                      <Flame className="h-4 w-4 text-orange-400" />
+                    <div className="inline-flex items-center gap-1.5 rounded border border-[#2A3441] bg-[#0D131F] px-3 py-1 text-xs font-bold text-[#F59E0B]">
+                      <Flame className="h-4 w-4" strokeWidth={1.75} />
                       <span>連続正解：{streak} 問中</span>
                     </div>
                   </div>
 
-                  <p className="mt-3 text-base leading-relaxed text-slate-100">
+                  <p className="mt-3 text-base leading-[1.7] text-[#F1F5F9]">
                     {currentQuiz.explanation}
                   </p>
 
                   {currentQuiz.glossaryNote && (
-                    <div className="mt-3 rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 py-2.5 text-sm text-sky-200">
-                      <span className="font-extrabold text-sky-300">
-                        💡 わかりやすいことばメモ：
-                      </span>
-                      {currentQuiz.glossaryNote}
+                    <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#2A3441] bg-[#0D131F] px-4 py-3 text-sm text-[#94A3B8]">
+                      <Lightbulb
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]"
+                        strokeWidth={1.75}
+                      />
+                      <div>
+                        <span className="font-bold text-[#F1F5F9]">
+                          用語メモ：
+                        </span>
+                        {currentQuiz.glossaryNote}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {/* 【館内展示エリア誘導ボックス】 */}
-                <div className="relative overflow-hidden rounded-2xl border-2 border-sky-400/70 bg-gradient-to-r from-sky-950/75 via-indigo-950/70 to-purple-950/75 p-5 shadow-[0_0_24px_rgba(56,189,248,0.2)]">
+                {/* 館内展示エリア誘導ボックス */}
+                <div className="rounded-xl border border-[#38BDF8]/50 bg-[#0D131F] p-5">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-400/20 text-sky-300 ring-1 ring-sky-400/50">
-                      <Telescope className="h-7 w-7" />
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#2A3441] bg-[#161F30] text-[#38BDF8]">
+                      <Telescope className="h-5 w-5" strokeWidth={1.75} />
                     </div>
                     <div className="flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-black text-sky-300">
-                          🔭 実際の展示を見に行こう！
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="text-sm font-bold text-[#38BDF8]">
+                          関連する館内展示案内
                         </span>
-                        <span className="rounded-full bg-purple-500/30 px-2.5 py-0.5 text-xs font-bold text-purple-200">
+                        <span className="rounded border border-[#2A3441] bg-[#161F30] px-2.5 py-0.5 text-xs font-bold text-[#F1F5F9]">
                           場所：{currentQuiz.exhibitArea}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-base font-bold text-white">
+                      <p className="mt-1.5 text-base font-medium text-[#F1F5F9]">
                         {currentQuiz.exhibitTip}
                       </p>
                     </div>
@@ -498,10 +538,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectQuizId(nextQuiz.id)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 px-6 py-3 text-base font-black text-slate-950 shadow-lg transition hover:brightness-110"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#38BDF8] px-6 py-3 text-base font-bold text-[#0D131F] transition-colors hover:bg-[#0EA5E9]"
                     >
                       <span>次のクイズへすすむ</span>
-                      <ArrowRight className="h-5 w-5" />
+                      <ArrowRight className="h-5 w-5" strokeWidth={2} />
                     </button>
                   </div>
                 )}
@@ -509,125 +549,122 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             )}
           </div>
         ) : (
-          <div className="rounded-3xl border border-slate-700 bg-[#1E293B]/80 p-10 text-center">
-            <p className="text-lg font-bold text-slate-300">
-              条件にあうクイズがありませんでした。フィルターを変更してみてね！
+          <div className="rounded-xl border border-[#2A3441] bg-[#161F30] p-10 text-center">
+            <p className="text-base font-bold text-[#94A3B8]">
+              条件に一致するクイズがありません。フィルター条件を変更してください。
             </p>
           </div>
         )}
       </section>
 
       {/* 右1/3：サイドバー（モチベーション・集客導線） */}
-      <aside className="space-y-5 lg:col-span-4">
+      <aside className="space-y-6 lg:col-span-4">
         {/* 初回特典バナー */}
         {firstInstallCoupon && (
-          <div className="relative overflow-hidden rounded-2xl border border-amber-400/60 bg-gradient-to-br from-amber-500/20 via-[#1E293B] to-purple-900/30 p-5 shadow-lg">
-            <div className="flex items-center gap-2 text-xs font-extrabold text-amber-300">
-              <Sparkles className="h-4 w-4" />
-              <span>初回インストール特典クーポン保有中</span>
+          <div className="rounded-xl border border-[#D97706]/60 bg-[#161F30] p-6">
+            <div className="text-xs font-bold text-[#F59E0B]">
+              初回利用特典クーポン保有中
             </div>
-            <h3 className="mt-1.5 text-lg font-black text-white">
+            <h3 className="mt-1.5 text-lg font-bold text-[#F1F5F9]">
               {firstInstallCoupon.title}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-300">
-              保護者の方もいっしょにお得に入館できます！受付でバーコードを提示してね。
+            <p className="mt-1.5 text-sm leading-relaxed text-[#94A3B8]">
+              保護者の方も一緒にお得に入館できます。受付でバーコードを提示してください。
             </p>
             <button
               type="button"
               onClick={() => onOpenCoupon(firstInstallCoupon)}
-              className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black transition ${
+              className={`mt-4 flex w-full items-center justify-center gap-2 rounded-lg border py-2.5 text-sm font-bold transition-colors ${
                 firstInstallCoupon.isUsed
-                  ? 'border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.4)] hover:brightness-105'
+                  ? 'border-[#2A3441] bg-[#0D131F] text-[#94A3B8] hover:border-[#38BDF8]'
+                  : 'border-[#D97706] bg-[#D97706]/15 text-[#F59E0B] hover:bg-[#D97706]/25'
               }`}
             >
-              <Ticket className="h-5 w-5" />
+              <Ticket className="h-4 w-4" strokeWidth={1.75} />
               <span>
                 {firstInstallCoupon.isUsed
                   ? 'クーポン提示（使用済み）'
-                  : '初回インストール特典：入館割引クーポンを提示する'}
+                  : '入館割引クーポンを提示する'}
               </span>
             </button>
           </div>
         )}
 
         {/* 目標達成プログレス */}
-        <div className="rounded-2xl border border-slate-700/80 bg-[#1E293B]/85 p-5 backdrop-blur-md">
-          <h3 className="flex items-center gap-2 text-base font-extrabold text-white">
-            <Award className="h-5 w-5 text-amber-300" />
+        <div className="rounded-xl border border-[#2A3441] bg-[#161F30] p-6">
+          <h3 className="flex items-center gap-2 text-base font-bold text-[#F1F5F9]">
+            <Award className="h-5 w-5 text-[#F59E0B]" strokeWidth={1.75} />
             <span>目標達成プログレス</span>
           </h3>
 
           {/* ランク昇格プログレス */}
-          <div className="mt-4 rounded-xl border border-slate-700/80 bg-slate-900/60 p-4">
+          <div className="mt-4 rounded-xl border border-[#2A3441] bg-[#0D131F] p-4">
             <div className="flex items-center justify-between text-sm font-bold">
-              <span className="text-slate-200">
+              <span className="text-[#F1F5F9]">
                 {rank === 'ゴールド' ? (
-                  <span className="text-amber-300">
-                    🎉 ゴールドランク達成！
-                  </span>
+                  <span className="text-[#F59E0B]">ゴールドランク達成</span>
                 ) : (
                   <>
-                    ゴールドランクまであと{' '}
-                    <span className="text-lg font-black text-amber-300">
+                    ゴールドまであと{' '}
+                    <span className="text-base font-bold text-[#F59E0B]">
                       {pointsToGold} pt
                     </span>
                   </>
                 )}
               </span>
-              <span className="text-xs font-bold text-slate-400">
+              <span className="text-xs font-bold text-[#94A3B8] tabular-nums">
                 {points} / {goldThreshold} pt
               </span>
             </div>
-            <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#161F30]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-300 to-amber-400 transition-all duration-500"
+                className="h-full rounded-full bg-[#F59E0B] transition-all duration-500"
                 style={{ width: `${goldProgressPct}%` }}
               />
             </div>
           </div>
 
           {/* 100問正解チャレンジ */}
-          <div className="mt-3 rounded-xl border border-slate-700/80 bg-slate-900/60 p-4">
+          <div className="mt-3 rounded-xl border border-[#2A3441] bg-[#0D131F] p-4">
             <div className="flex items-center justify-between text-sm font-bold">
-              <span className="text-slate-200">100問正解チャレンジ</span>
-              <span className="text-sm font-black text-sky-300 tabular-nums">
+              <span className="text-[#F1F5F9]">100問正解チャレンジ</span>
+              <span className="text-sm font-bold text-[#38BDF8] tabular-nums">
                 {correctTotal} / {challengeGoal} 問
               </span>
             </div>
-            <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#161F30]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-purple-500 transition-all duration-500"
+                className="h-full rounded-full bg-[#38BDF8] transition-all duration-500"
                 style={{ width: `${challengePct}%` }}
               />
             </div>
           </div>
 
           {/* 連続正解ボーナス状況 */}
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-orange-400/30 bg-orange-500/10 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <Flame className="h-5 w-5 text-orange-400" />
-              <div className="text-xs font-bold text-orange-100">
-                <div>ただいま {streak} 問連続正解中！</div>
-                <div className="text-[11px] text-orange-300/90">
+          <div className="mt-3 flex items-center justify-between rounded-xl border border-[#2A3441] bg-[#0D131F] px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <Flame className="h-4 w-4 text-[#F59E0B]" strokeWidth={1.75} />
+              <div className="text-xs font-bold text-[#F1F5F9]">
+                <div>現在 {streak} 問連続正解中</div>
+                <div className="text-[11px] font-normal text-[#94A3B8]">
                   5問連続ごとにボーナス +10 pt
                 </div>
               </div>
             </div>
-            <span className="rounded-lg bg-orange-500/20 px-2.5 py-1 text-xs font-black text-orange-300">
+            <span className="rounded border border-[#2A3441] bg-[#161F30] px-2.5 py-1 text-xs font-bold text-[#F59E0B] tabular-nums">
               {streakMod} / 5
             </span>
           </div>
         </div>
 
         {/* 正解数ランキング */}
-        <div className="rounded-2xl border border-slate-700/80 bg-[#1E293B]/85 p-5 backdrop-blur-md">
+        <div className="rounded-xl border border-[#2A3441] bg-[#161F30] p-6">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-base font-extrabold text-white">
-              <Trophy className="h-5 w-5 text-amber-300" />
+            <h3 className="flex items-center gap-2 text-base font-bold text-[#F1F5F9]">
+              <Trophy className="h-5 w-5 text-[#F59E0B]" strokeWidth={1.75} />
               <span>館内 正解数ランキング</span>
             </h3>
-            <span className="text-xs font-bold text-slate-400">今月のTOP5</span>
+            <span className="text-xs font-medium text-[#94A3B8]">今月のTOP5</span>
           </div>
 
           <ul className="mt-4 space-y-2.5">
@@ -635,43 +672,43 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               const place = idx + 1;
               const badgeColor =
                 place === 1
-                  ? 'bg-amber-400 text-slate-950'
+                  ? 'border-[#D97706] bg-[#D97706]/15 text-[#F59E0B]'
                   : place === 2
-                    ? 'bg-slate-300 text-slate-950'
+                    ? 'border-[#94A3B8]/50 bg-[#94A3B8]/15 text-[#F1F5F9]'
                     : place === 3
-                      ? 'bg-amber-700 text-amber-100'
-                      : 'bg-slate-700 text-slate-200';
+                      ? 'border-[#D97706]/40 bg-[#D97706]/10 text-[#F59E0B]'
+                      : 'border-[#2A3441] bg-[#161F30] text-[#94A3B8]';
 
               return (
                 <li
                   key={user.id}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition-all ${
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${
                     user.isMe
-                      ? 'border-sky-400/80 bg-sky-500/20 shadow-[0_0_16px_rgba(56,189,248,0.25)]'
-                      : 'border-slate-700/70 bg-slate-900/50'
+                      ? 'border-[#38BDF8] bg-[#0D131F]'
+                      : 'border-[#2A3441] bg-[#0D131F]/60'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black ${badgeColor}`}
+                      className={`flex h-7 w-7 items-center justify-center rounded border text-xs font-bold ${badgeColor}`}
                     >
                       {place}
                     </span>
                     <div>
-                      <div className="flex items-center gap-1.5 text-sm font-extrabold text-white">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-[#F1F5F9]">
                         <span>{user.name}</span>
                         {user.isMe && (
-                          <span className="rounded bg-sky-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
+                          <span className="rounded bg-[#38BDF8] px-1.5 py-0.5 text-[10px] font-bold text-[#0D131F]">
                             あなた
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#94A3B8]">
                         {user.grade}
                       </div>
                     </div>
                   </div>
-                  <div className="text-sm font-black text-sky-300 tabular-nums">
+                  <div className="text-sm font-bold text-[#38BDF8] tabular-nums">
                     {user.correctCount} 問
                   </div>
                 </li>

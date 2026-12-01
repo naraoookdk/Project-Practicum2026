@@ -231,7 +231,7 @@ export function App() {
         unlockedBadges:
           newlyUnlockedBadges.length > 0 ? newlyUnlockedBadges : undefined,
         extraNote: isStreakBonus
-          ? `🔥 ${nextStreak}問連続正解達成ボーナス（+10 pt）が含まれています！`
+          ? `${nextStreak}問連続正解達成ボーナス（+10 pt）が含まれています。`
           : undefined,
       });
     }
@@ -352,7 +352,7 @@ export function App() {
         max: INITIAL_USER_PROFILE.maxStamps,
       },
       extraNote:
-        '📅 来館履歴に「2026年11月25日・雨の日ボーナス」を追加しました！',
+        '来館履歴に「2026年11月25日・雨の日ボーナス」を追加しました。',
     });
   };
 

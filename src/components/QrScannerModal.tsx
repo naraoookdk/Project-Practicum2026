@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, CheckCircle2, QrCode, Sparkles, X } from 'lucide-react';
+import { Camera, CheckCircle2, QrCode, X } from 'lucide-react';
 
 interface QrScannerModalProps {
   isOpen: boolean;
@@ -7,7 +7,7 @@ interface QrScannerModalProps {
   onScanComplete: () => void;
 }
 
-// 館内展示QRスキャンを擬似体験するカメラアニメーションモーダル
+// 館内展示QRスキャンを擬似体験するカメラモーダル
 export const QrScannerModal: React.FC<QrScannerModalProps> = ({
   isOpen,
   onClose,
@@ -42,57 +42,62 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      aria-labelledby="qr-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
     >
-      <div className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-3xl border border-sky-400/50 bg-[#0F172A] p-6 text-center shadow-[0_0_50px_rgba(56,189,248,0.35)]">
+      <div className="relative w-full max-w-md rounded-2xl border border-[#2A3441] bg-[#161F30] p-6 text-center">
         <button
           type="button"
           onClick={onClose}
           aria-label="閉じる"
-          className="absolute top-4 right-4 rounded-full bg-slate-800 p-2 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+          className="absolute top-4 right-4 rounded-lg border border-[#2A3441] bg-[#0D131F] p-2 text-[#94A3B8] transition-colors hover:border-[#38BDF8] hover:text-[#F1F5F9]"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5" strokeWidth={1.75} />
         </button>
 
-        <div className="inline-flex items-center gap-2 rounded-full bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-300">
-          <Camera className="h-4 w-4" />
-          館内展示QRスキャン（デモモード）
+        <div className="inline-flex items-center gap-2 rounded border border-[#2A3441] bg-[#0D131F] px-3 py-1 text-xs font-bold text-[#38BDF8]">
+          <Camera className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span>館内展示QRスキャン</span>
+          <span className="rounded bg-[#2A3441] px-1.5 py-0.5 text-[10px] font-bold text-[#F1F5F9]">
+            DEMO
+          </span>
         </div>
-        <h3 className="mt-3 text-xl font-black text-white">
-          展示パネルのQRコードを読み取り中…
+
+        <h3
+          id="qr-modal-title"
+          className="mt-3 text-lg font-bold text-[#F1F5F9]"
+        >
+          展示パネルのQRコードを読み取り中
         </h3>
 
         {/* カメラファインダー風エリア */}
-        <div className="relative mx-auto mt-5 flex h-64 w-64 items-center justify-center overflow-hidden rounded-2xl border border-slate-700 bg-[#050811]">
-          {/* 四隅のターゲット枠 */}
-          <div className="absolute top-4 left-4 h-7 w-7 rounded-tl-lg border-t-4 border-l-4 border-sky-400" />
-          <div className="absolute top-4 right-4 h-7 w-7 rounded-tr-lg border-t-4 border-r-4 border-sky-400" />
-          <div className="absolute bottom-4 left-4 h-7 w-7 rounded-bl-lg border-b-4 border-l-4 border-sky-400" />
-          <div className="absolute right-4 bottom-4 h-7 w-7 rounded-br-lg border-r-4 border-b-4 border-sky-400" />
+        <div className="relative mx-auto mt-5 flex h-60 w-60 items-center justify-center overflow-hidden rounded-xl border border-[#2A3441] bg-[#0D131F]">
+          <div className="absolute top-4 left-4 h-6 w-6 rounded-tl border-t-2 border-l-2 border-[#38BDF8]" />
+          <div className="absolute top-4 right-4 h-6 w-6 rounded-tr border-t-2 border-r-2 border-[#38BDF8]" />
+          <div className="absolute bottom-4 left-4 h-6 w-6 rounded-bl border-b-2 border-l-2 border-[#38BDF8]" />
+          <div className="absolute right-4 bottom-4 h-6 w-6 rounded-br border-r-2 border-b-2 border-[#38BDF8]" />
 
           {phase === 'scanning' ? (
             <>
-              <QrCode className="h-32 w-32 text-slate-500/75" />
-              {/* スキャンライン */}
-              <div className="animate-scanline absolute right-5 left-5 h-1 rounded-full bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.95)]" />
+              <QrCode className="h-28 w-28 text-[#94A3B8]/50" strokeWidth={1.5} />
+              <div className="animate-scanline absolute right-5 left-5 h-0.5 bg-[#38BDF8]" />
             </>
           ) : (
-            <div className="animate-pop-in flex flex-col items-center gap-2">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 ring-2 ring-emerald-400/60">
-                <CheckCircle2 className="h-10 w-10" />
+            <div className="flex flex-col items-center gap-2.5">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]">
+                <CheckCircle2 className="h-8 w-8" strokeWidth={1.75} />
               </div>
-              <span className="flex items-center gap-1 text-base font-black text-emerald-300">
-                <Sparkles className="h-4 w-4" />
-                展示QRを認識しました！
+              <span className="text-sm font-bold text-[#10B981]">
+                展示QRを認識しました
               </span>
             </div>
           )}
         </div>
 
-        <p className="mt-4 text-sm text-slate-300">
+        <p className="mt-4 text-sm text-[#94A3B8]">
           {phase === 'scanning'
-            ? '2階「VERA電波望遠鏡・惑星重さ体験」パネルに合わせています…'
-            : '館内限定スペシャルクイズを解放します！'}
+            ? '2階「VERA電波望遠鏡・惑星重さ体験」パネルを読み取っています。'
+            : '館内限定スペシャルクイズを解放します。'}
         </p>
       </div>
     </div>

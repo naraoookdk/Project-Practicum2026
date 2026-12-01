@@ -6,7 +6,6 @@ import {
   CreditCard,
   Crown,
   RotateCcw,
-  Sparkles,
   Telescope,
 } from 'lucide-react';
 import type { Rank, TabId } from '../types';
@@ -43,48 +42,45 @@ export const Header: React.FC<HeaderProps> = ({
     {
       id: 'quiz',
       label: 'クイズに挑戦（学習・展示連動）',
-      icon: <Compass className="h-5 w-5" />,
+      icon: <Compass className="h-5 w-5" strokeWidth={1.75} />,
     },
     {
       id: 'card',
       label: 'デジタル会員証・バッジ',
-      icon: <CreditCard className="h-5 w-5" />,
+      icon: <CreditCard className="h-5 w-5" strokeWidth={1.75} />,
     },
     {
       id: 'notifications',
       label: 'お知らせ・イベント通知',
-      icon: <Bell className="h-5 w-5" />,
+      icon: <Bell className="h-5 w-5" strokeWidth={1.75} />,
       badge: unreadCount,
     },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-700/70 bg-[#0B0F19]/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#2A3441] bg-[#0D131F]">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-4 lg:px-8">
         {/* アプリロゴ＆タイトル */}
-        <div className="flex items-center gap-3.5">
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 p-0.5 shadow-[0_0_24px_rgba(56,189,248,0.35)]">
-            <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0B0F19]/85">
-              <Telescope className="h-6 w-6 text-sky-300" />
-            </div>
-            <Sparkles className="absolute -top-1.5 -right-1.5 h-4 w-4 text-amber-300" />
+        <div className="flex items-center gap-4">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#2A3441] bg-[#161F30] text-[#38BDF8]">
+            <Telescope className="h-6 w-6" strokeWidth={1.75} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold tracking-wider text-sky-400">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-medium tracking-wider text-[#94A3B8]">
                 OSHU SPACE LEARNING PORTAL
               </span>
               <button
                 type="button"
                 onClick={onResetDemo}
                 title="デモを初期状態（90pt・シルバー）に戻す"
-                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 text-[11px] text-slate-400 transition hover:border-slate-500 hover:text-slate-200"
+                className="inline-flex items-center gap-1 rounded border border-[#2A3441] bg-[#161F30] px-2 py-0.5 text-[11px] font-medium text-[#94A3B8] transition-colors hover:border-[#38BDF8] hover:text-[#F1F5F9]"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
                 <span>初期化</span>
               </button>
             </div>
-            <h1 className="text-lg font-extrabold tracking-tight text-white xl:text-xl">
+            <h1 className="text-lg font-bold tracking-tight text-[#F1F5F9] xl:text-xl">
               奥州宇宙遊学館 学習＆会員ポータル
             </h1>
           </div>
@@ -102,18 +98,19 @@ export const Header: React.FC<HeaderProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all lg:flex-initial xl:text-base ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-colors lg:flex-initial ${
                   isActive
-                    ? 'bg-gradient-to-r from-sky-500/25 via-indigo-500/25 to-purple-500/25 text-white ring-2 ring-sky-400/70 shadow-[0_0_20px_rgba(56,189,248,0.25)]'
-                    : 'bg-[#1E293B]/60 text-slate-300 hover:bg-[#1E293B] hover:text-white'
+                    ? 'border-[#38BDF8] bg-[#161F30] text-[#F1F5F9]'
+                    : 'border-transparent bg-transparent text-[#94A3B8] hover:border-[#2A3441] hover:bg-[#161F30] hover:text-[#F1F5F9]'
                 }`}
               >
-                <span className={isActive ? 'text-sky-300' : 'text-slate-400'}>
+                <span className={isActive ? 'text-[#38BDF8]' : 'text-[#94A3B8]'}>
                   {item.icon}
                 </span>
                 <span className="whitespace-nowrap">{item.label}</span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="ml-1 inline-flex min-w-[24px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-xs font-extrabold text-white shadow-[0_0_12px_rgba(244,63,94,0.65)]">
+                  <span className="ml-1 inline-flex min-w-[22px] items-center justify-center rounded-full bg-[#EF4444] px-1.5 py-0.5 text-xs font-bold text-[#F1F5F9]">
                     {item.badge}
                   </span>
                 )}
@@ -123,31 +120,31 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* 右端：ユーザー簡易ステータス */}
-        <div className="order-2 flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-[#1E293B]/85 px-4 py-2 shadow-lg lg:order-3">
+        <div className="order-2 flex items-center gap-4 rounded-xl border border-[#2A3441] bg-[#161F30] px-4 py-2.5 lg:order-3">
           <div className="text-right">
-            <div className="text-sm font-bold text-white">
+            <div className="text-sm font-bold text-[#F1F5F9]">
               {userName}{' '}
-              <span className="text-xs font-medium text-slate-300">
+              <span className="text-xs font-normal text-[#94A3B8]">
                 / {gradeLabel}
               </span>
             </div>
-            <div className="mt-0.5 flex items-center justify-end gap-2">
+            <div className="mt-1 flex items-center justify-end gap-2.5">
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-all ${
+                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-bold ${
                   isGold
-                    ? 'bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,0.55)]'
-                    : 'bg-gradient-to-r from-slate-200 to-slate-400 text-slate-900'
+                    ? 'border-[#D97706] bg-[#D97706]/15 text-[#F59E0B]'
+                    : 'border-[#2A3441] bg-[#0D131F] text-[#F1F5F9]'
                 }`}
               >
                 {isGold ? (
-                  <Crown className="h-3.5 w-3.5" />
+                  <Crown className="h-3.5 w-3.5" strokeWidth={1.75} />
                 ) : (
-                  <Award className="h-3.5 w-3.5" />
+                  <Award className="h-3.5 w-3.5" strokeWidth={1.75} />
                 )}
                 {rank}ランク
               </span>
-              <span className="text-sm font-extrabold text-sky-300 tabular-nums">
-                {points} <span className="text-xs font-bold">pt</span>
+              <span className="text-sm font-bold text-[#38BDF8] tabular-nums">
+                {points} <span className="text-xs font-medium">pt</span>
               </span>
             </div>
           </div>
