@@ -16,7 +16,6 @@ export const CouponModal: React.FC<CouponModalProps> = ({
 }) => {
   if (!coupon) return null;
 
-  // バーコード風の線の幅パターン
   const bars = [
     3, 1, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 4, 1, 1, 3, 2, 1, 2, 3, 1, 4, 1, 2, 1,
     3, 2, 1, 2, 1, 3,
@@ -27,73 +26,70 @@ export const CouponModal: React.FC<CouponModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="coupon-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-[#2A3441] bg-[#161F30] p-6">
+      <div className="relative w-full max-w-[358px] rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5">
         <button
           type="button"
           onClick={onClose}
           aria-label="閉じる"
-          className="absolute top-4 right-4 rounded-lg border border-[#2A3441] bg-[#0D131F] p-2 text-[#94A3B8] transition-colors hover:border-[#38BDF8] hover:text-[#F1F5F9]"
+          className="absolute top-4 right-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1.5 text-[#334155] transition-colors hover:bg-[#E2E8F0]"
         >
-          <X className="h-5 w-5" strokeWidth={1.75} />
+          <X className="h-4 w-4" strokeWidth={1.75} />
         </button>
 
-        <div className="flex items-center gap-3.5 pr-10">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D97706]/50 bg-[#D97706]/15 text-[#F59E0B]">
+        <div className="flex items-center gap-3 pr-8">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">
             <Ticket className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <span className="text-xs font-bold text-[#38BDF8]">
+            <span className="text-[11px] font-bold text-[#1E3A8A]">
               {coupon.subtitle}
             </span>
             <h3
               id="coupon-modal-title"
-              className="text-lg font-bold text-[#F1F5F9]"
+              className="text-base font-bold leading-snug text-[#0F172A]"
             >
               {coupon.title}
             </h3>
           </div>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-[#94A3B8]">
+        <p className="mt-3 text-xs leading-relaxed text-[#334155]">
           {coupon.description}
         </p>
 
         {/* バーコード提示エリア */}
-        <div className="mt-5 rounded-xl border border-[#2A3441] bg-[#F1F5F9] p-5 text-center text-[#0D131F]">
-          <div className="text-xs font-bold text-[#475569]">
+        <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-center">
+          <div className="text-xs font-bold text-[#334155]">
             受付スタッフにご提示ください
           </div>
-          <div className="mt-3 flex h-16 items-stretch justify-center gap-[3px]">
+          <div className="mt-3 flex h-14 items-stretch justify-center gap-[2.5px]">
             {bars.map((w, idx) => (
               <div
                 key={idx}
-                className="bg-[#0D131F]"
-                style={{
-                  width: `${w * 2}px`,
-                  opacity: idx % 2 === 0 ? 1 : 0.85,
-                }}
+                className="bg-[#0F172A]"
+                style={{ width: `${w * 1.8}px` }}
               />
             ))}
           </div>
-          <div className="mt-2 font-mono text-sm font-bold tracking-widest text-[#0D131F]">
+          <div className="mt-2 font-mono text-xs font-bold tracking-widest text-[#0F172A]">
             {coupon.code}
           </div>
 
           {coupon.isUsed && (
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-1 text-xs font-bold text-[#047857]">
-              <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#047857]">
+              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
               使用済み
             </div>
           )}
         </div>
 
-        <div className="mt-6 flex gap-3">
+        <div className="mt-5 flex gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-lg border border-[#2A3441] bg-[#0D131F] py-3 text-sm font-bold text-[#F1F5F9] transition-colors hover:border-[#38BDF8]"
+            className="flex-1 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] py-2.5 text-xs font-bold text-[#334155] transition-colors hover:bg-[#F8FAFC]"
           >
             閉じる
           </button>
@@ -101,12 +97,12 @@ export const CouponModal: React.FC<CouponModalProps> = ({
             <button
               type="button"
               onClick={() => onUseCoupon(coupon.id)}
-              className="flex-[1.5] rounded-lg bg-[#38BDF8] py-3 text-sm font-bold text-[#0D131F] transition-colors hover:bg-[#0EA5E9]"
+              className="flex-[1.6] rounded-lg bg-[#1E3A8A] py-2.5 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#1E40AF]"
             >
               スタッフ確認・使用済みにする
             </button>
           ) : (
-            <div className="flex flex-[1.5] items-center justify-center gap-1.5 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 py-3 text-sm font-bold text-[#10B981]">
+            <div className="flex flex-[1.6] items-center justify-center gap-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] py-2.5 text-xs font-bold text-[#047857]">
               <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
               利用完了しました
             </div>

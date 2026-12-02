@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { BottomNav } from './components/BottomNav';
 import { CelebrationModal } from './components/CelebrationModal';
 import { CouponModal } from './components/CouponModal';
 import { Header } from './components/Header';
+import { MemberBarcodeModal } from './components/MemberBarcodeModal';
 import { MemberCardScreen } from './components/MemberCardScreen';
 import { NotificationsScreen } from './components/NotificationsScreen';
 import { QrScannerModal } from './components/QrScannerModal';
@@ -32,12 +34,14 @@ import type {
 } from './types';
 
 export function App() {
-  // 画面タブ状態
   const [activeTab, setActiveTab] = useState<TabId>('quiz');
 
-  // ユーザー基本ステータス
-  const [points, setPoints] = useState<number>(
-    INITIAL_USER_PROFILE.initialPoints
+  // 累計獲得ポイント（ランク判定用・クーポン交換で減らない）と利用可能ポイント（クーポン交換用）を分離
+  const [totalEarnedPoints, setTotalEarnedPoints] = useState<number>(
+    INITIAL_USER_PROFILE.initialTotalEarnedPoints
+  );
+  const [availablePoints, setAvailablePoints] = useState<number>(
+    INITIAL_USER_PROFILE.initialAvailablePoints
   );
   const [hasReachedGold, setHasReachedGold] = useState<boolean>(false);
   const [streak, setStreak] = useState<number>(
@@ -71,7 +75,7 @@ export function App() {
   const [genreFilter, setGenreFilter] = useState<GenreFilter>('すべて');
   const [bookmarkOnly, setBookmarkOnly] = useState<boolean>(false);
   const [selectedQuizId, setSelectedQuizId] = useState<string>(QUIZ_DATA[0].id);
-  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(['q-1']);
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(['q-geo-1']);
   const [answeredResults, setAnsweredResults] = useState<
     Record<string, { selectedIndex: number; isCorrect: boolean }>
   >({});
@@ -79,6 +83,7 @@ export function App() {
   const [hasCheckedInToday, setHasCheckedInToday] = useState<boolean>(false);
 
   // モーダル状態
+  const [isBarcodeModalOpen, setIsBarcodeModalOpen] = useState<boolean>(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState<boolean>(false);
   const [activeCouponModalId, setActiveCouponModalId] = useState<string | null>(
     null
@@ -87,9 +92,9 @@ export function App() {
     null
   );
 
-  // 現在のランク（100pt到達でゴールド、一度昇格したら降格しない）
+  // 現在のランク（累計獲得ポイントが100pt到達でゴールド、一度昇格したら降格しない）
   const rank: Rank =
-    hasReachedGold || points >= INITIAL_USER_PROFILE.goldThreshold
+    hasReachedGold || totalEarnedPoints >= INITIAL_USER_PROFILE.goldThreshold
       ? 'ゴールド'
       : 'シルバー';
 
@@ -98,71 +103,41 @@ export function App() {
     [notifications]
   );
 
-  // リアルタイム順位計算（星野 太郎の正解数に応じて自動ソート）
   const ranking: RankingUser[] = useMemo(() => {
-    const me: RankingUser = {
-      id: 'me',
-      name: `${INITIAL_USER_PROFILE.name}（小5）`,
-      grade: INITIAL_USER_PROFILE.gradeLabel,
-      correctCount: correctTotal,
-      isMe: true,
-    };
-    return [...INITIAL_RIVAL_USERS, me].sort(
-      (a, b) => b.correctCount - a.correctCount
-    );
+    return INITIAL_RIVAL_USERS.map((u) =>
+      u.isMe ? { ...u, correctCount: correctTotal } : u
+    ).sort((a, b) => b.correctCount - a.correctCount);
   }, [correctTotal]);
 
-  const activeCouponModal = useMemo(
-    () => coupons.find((c) => c.id === activeCouponModalId) ?? null,
-    [coupons, activeCouponModalId]
-  );
+  const firstInstallCoupon = coupons.find((c) => c.isFirstInstall);
+  const activeCouponModal =
+    coupons.find((c) => c.id === activeCouponModalId) ?? null;
 
-  const firstInstallCoupon = useMemo(
-    () => coupons.find((c) => c.isFirstInstall),
-    [coupons]
-  );
-
-  // デモ初期化（発表時のリハーサルや再演用）
-  const handleResetDemo = () => {
-    setActiveTab('quiz');
-    setPoints(INITIAL_USER_PROFILE.initialPoints);
-    setHasReachedGold(false);
-    setStreak(INITIAL_USER_PROFILE.initialStreak);
-    setCorrectTotal(INITIAL_USER_PROFILE.initialCorrectTotal);
-    setStamps(INITIAL_USER_PROFILE.initialStamps);
-    setBadges(INITIAL_BADGES);
-    setFavoriteBadgeIds(INITIAL_FAVORITE_BADGE_IDS);
-    setVisitHistory(INITIAL_VISIT_HISTORY);
-    setCoupons(INITIAL_COUPONS);
-    setNotifications(INITIAL_NOTIFICATIONS);
-    setSelectedNotificationId(INITIAL_NOTIFICATIONS[0].id);
-    setGradeFilter('すべて');
-    setGenreFilter('すべて');
-    setBookmarkOnly(false);
-    setSelectedQuizId(QUIZ_DATA[0].id);
-    setBookmarkedIds(['q-1']);
-    setAnsweredResults({});
-    setQrUnlocked(false);
-    setHasCheckedInToday(false);
-    setCelebration(null);
-    setActiveCouponModalId(null);
-    setIsQrModalOpen(false);
-  };
-
-  // ブックマーク切り替え
-  const handleToggleBookmark = (quizId: string) => {
-    setBookmarkedIds((prev) =>
-      prev.includes(quizId)
-        ? prev.filter((id) => id !== quizId)
-        : [...prev, quizId]
-    );
+  // バッジ解放ヘルパー
+  const unlockBadgeById = (
+    badgeList: Badge[],
+    badgeId: string
+  ): { updated: Badge[]; unlockedBadge: Badge | null } => {
+    const target = badgeList.find((b) => b.id === badgeId);
+    if (!target || target.unlocked) {
+      return { updated: badgeList, unlockedBadge: null };
+    }
+    const newlyUnlocked: Badge = {
+      ...target,
+      unlocked: true,
+      unlockedAt: '2026年12月02日',
+    };
+    return {
+      updated: badgeList.map((b) => (b.id === badgeId ? newlyUnlocked : b)),
+      unlockedBadge: newlyUnlocked,
+    };
   };
 
   // クイズ解答処理
   const handleAnswerQuiz = (quiz: QuizQuestion, selectedIndex: number) => {
     if (answeredResults[quiz.id]) return;
 
-    const isCorrect = quiz.correctIndex === selectedIndex;
+    const isCorrect = selectedIndex === quiz.correctIndex;
     setAnsweredResults((prev) => ({
       ...prev,
       [quiz.id]: { selectedIndex, isCorrect },
@@ -175,58 +150,55 @@ export function App() {
 
     const nextStreak = streak + 1;
     const isStreakBonus = nextStreak > 0 && nextStreak % 5 === 0;
-    const bonusPoints = isStreakBonus ? 10 : 0;
-    const earnedPoints = quiz.points + bonusPoints;
-    const nextPoints = points + earnedPoints;
+    const earnedPoints = quiz.points + (isStreakBonus ? 10 : 0);
+    const nextTotalEarned = totalEarnedPoints + earnedPoints;
+    const nextAvailable = availablePoints + earnedPoints;
     const willRankUp =
-      rank === 'シルバー' && nextPoints >= INITIAL_USER_PROFILE.goldThreshold;
+      !hasReachedGold &&
+      totalEarnedPoints < INITIAL_USER_PROFILE.goldThreshold &&
+      nextTotalEarned >= INITIAL_USER_PROFILE.goldThreshold;
 
     setStreak(nextStreak);
     setCorrectTotal((prev) => prev + 1);
-    setPoints(nextPoints);
+    setTotalEarnedPoints(nextTotalEarned);
+    setAvailablePoints(nextAvailable);
     if (willRankUp) {
       setHasReachedGold(true);
     }
 
-    // バッジ解放チェック
+    let workingBadges = badges;
     const newlyUnlockedBadges: Badge[] = [];
-    if (quiz.badgeRewardId) {
-      setBadges((prev) =>
-        prev.map((b) => {
-          if (b.id === quiz.badgeRewardId && !b.unlocked) {
-            const updated: Badge = {
-              ...b,
-              unlocked: true,
-              unlockedAt: '2026年11月25日',
-            };
-            newlyUnlockedBadges.push(updated);
-            return updated;
-          }
-          return b;
-        })
-      );
+
+    if (isStreakBonus) {
+      const res = unlockBadgeById(workingBadges, 'streak-5');
+      workingBadges = res.updated;
+      if (res.unlockedBadge) newlyUnlockedBadges.push(res.unlockedBadge);
     }
 
-    // 特別演出条件（5問連続ボーナス / 新規バッジ / ランク昇格 / QR限定正解）
-    if (
-      isStreakBonus ||
-      willRankUp ||
-      newlyUnlockedBadges.length > 0 ||
-      quiz.isQrSpecial
-    ) {
+    if (quiz.badgeRewardId) {
+      const res = unlockBadgeById(workingBadges, quiz.badgeRewardId);
+      workingBadges = res.updated;
+      if (res.unlockedBadge) newlyUnlockedBadges.push(res.unlockedBadge);
+    }
+
+    if (newlyUnlockedBadges.length > 0) {
+      setBadges(workingBadges);
+    }
+
+    if (willRankUp || isStreakBonus || newlyUnlockedBadges.length > 0) {
       setCelebration({
         title: willRankUp
-          ? 'ゴールドランクへ昇格おめでとう！'
+          ? 'ゴールドランクへ昇格しました'
           : isStreakBonus
-            ? `${nextStreak}問連続正解ボーナス達成！`
-            : 'スペシャルミッション達成！',
-        subtitle: quiz.isQrSpecial
-          ? '館内QR限定スペシャルクイズを見事クリアしました！'
+            ? `${nextStreak}問連続正解ボーナス達成`
+            : '新しいバッジを獲得しました',
+        subtitle: willRankUp
+          ? '累計獲得ポイントが100ptに到達しました。'
           : isStreakBonus
-            ? '連続学習の努力が実り、ボーナスポイントをゲット！'
-            : '新しいデジタルバッジを手に入れました！',
+            ? '連続学習のボーナスポイントを獲得しました。'
+            : 'デジタルバッジコレクションに追加されました。',
         pointsAdded: earnedPoints,
-        newTotalPoints: nextPoints,
+        newTotalEarnedPoints: nextTotalEarned,
         rankUpTo: willRankUp ? 'ゴールド' : undefined,
         unlockedBadges:
           newlyUnlockedBadges.length > 0 ? newlyUnlockedBadges : undefined,
@@ -244,29 +216,31 @@ export function App() {
     setGradeFilter('すべて');
     setGenreFilter('すべて');
     setBookmarkOnly(false);
-    setSelectedQuizId('q-qr-1');
+    setSelectedQuizId('q-qr-vera');
+    setActiveTab('quiz');
+
+    const res = unlockBadgeById(badges, 'qr-explorer');
+    if (res.unlockedBadge) {
+      setBadges(res.updated);
+      setCelebration({
+        title: '館内限定クイズを解放しました',
+        subtitle:
+          '展示パネルのQRコード認識により、特別クイズ（+20pt）に挑戦できます。',
+        unlockedBadges: [res.unlockedBadge],
+      });
+    }
   };
 
-  // クーポン使用済み処理
-  const handleUseCoupon = (couponId: string) => {
-    setCoupons((prev) =>
-      prev.map((c) => (c.id === couponId ? { ...c, isUsed: true } : c))
+  // ブックマーク切り替え
+  const handleToggleBookmark = (quizId: string) => {
+    setBookmarkedIds((prev) =>
+      prev.includes(quizId)
+        ? prev.filter((id) => id !== quizId)
+        : [...prev, quizId]
     );
   };
 
-  // ポイント交換処理
-  const handleExchangeCoupon = (couponId: string) => {
-    const target = coupons.find((c) => c.id === couponId);
-    if (!target || target.isOwned || points < target.costPoints) return;
-
-    setPoints((prev) => prev - target.costPoints);
-    setCoupons((prev) =>
-      prev.map((c) => (c.id === couponId ? { ...c, isOwned: true } : c))
-    );
-    setActiveCouponModalId(couponId);
-  };
-
-  // お気に入りバッジ（最大3つ）の切り替え
+  // お気に入りバッジ切り替え（最大3つ）
   const handleToggleFavoriteBadge = (badgeId: string) => {
     setFavoriteBadgeIds((prev) => {
       if (prev.includes(badgeId)) {
@@ -279,84 +253,91 @@ export function App() {
     });
   };
 
-  // 【デモ用ギミック】受付で入館スキャン（雨の日来館デモ）
+  // クーポン交換（利用可能ポイントのみ消費し、累計獲得ポイントは減らさない）
+  const handleExchangeCoupon = (couponId: string) => {
+    const target = coupons.find((c) => c.id === couponId);
+    if (!target || target.isOwned || availablePoints < target.costPoints) return;
+
+    setAvailablePoints((prev) => prev - target.costPoints);
+    setCoupons((prev) =>
+      prev.map((c) => (c.id === couponId ? { ...c, isOwned: true } : c))
+    );
+    setActiveCouponModalId(couponId);
+  };
+
+  // クーポン使用処理
+  const handleUseCoupon = (couponId: string) => {
+    setCoupons((prev) =>
+      prev.map((c) => (c.id === couponId ? { ...c, isUsed: true } : c))
+    );
+  };
+
+  // 雨の日来館チェックインデモ（累計獲得ポイント・利用可能ポイントの両方を加算）
   const handleRainyDayCheckIn = () => {
     if (hasCheckedInToday) {
-      const rainyBadge = badges.find((b) => b.id === 'rainy-master');
+      const rainyBadge = badges.find((b) => b.id === 'rainy-visitor');
       setCelebration({
-        title: '本日の入館チェックイン確認！',
-        subtitle: '雨の日ボーナスはすでに受け取り済みです。',
-        newTotalPoints: points,
+        title: '本日のチェックイン完了済み',
+        subtitle: '雨の日ボーナスポイントと限定バッジを獲得済みです。',
+        newTotalEarnedPoints: totalEarnedPoints,
+        rankUpTo: rank === 'ゴールド' ? 'ゴールド' : undefined,
         unlockedBadges: rainyBadge ? [rainyBadge] : undefined,
         stampProgress: {
           current: stamps,
           max: INITIAL_USER_PROFILE.maxStamps,
         },
-        extraNote: '本日（2026年11月25日・雨の日ボーナス）の来館記録は登録済みです。',
       });
       return;
     }
 
     const bonusPt = 20;
-    const nextPoints = points + bonusPt;
-    const nextStamps = Math.min(INITIAL_USER_PROFILE.maxStamps, stamps + 1);
+    const nextTotalEarned = totalEarnedPoints + bonusPt;
+    const nextAvailable = availablePoints + bonusPt;
     const willRankUp =
-      rank === 'シルバー' && nextPoints >= INITIAL_USER_PROFILE.goldThreshold;
+      !hasReachedGold &&
+      totalEarnedPoints < INITIAL_USER_PROFILE.goldThreshold &&
+      nextTotalEarned >= INITIAL_USER_PROFILE.goldThreshold;
+    const nextStamps = Math.min(INITIAL_USER_PROFILE.maxStamps, stamps + 1);
 
     setHasCheckedInToday(true);
-    setPoints(nextPoints);
+    setTotalEarnedPoints(nextTotalEarned);
+    setAvailablePoints(nextAvailable);
     setStamps(nextStamps);
     if (willRankUp) {
       setHasReachedGold(true);
     }
 
-    let unlockedRainyBadge: Badge | undefined;
-    setBadges((prev) =>
-      prev.map((b) => {
-        if (b.id === 'rainy-master') {
-          const updated: Badge = {
-            ...b,
-            unlocked: true,
-            unlockedAt: '2026年11月25日',
-          };
-          unlockedRainyBadge = updated;
-          return updated;
-        }
-        return b;
-      })
-    );
+    const res = unlockBadgeById(badges, 'rainy-visitor');
+    setBadges(res.updated);
 
-    setVisitHistory((prev) => [
-      {
-        id: 'visit-today-rainy',
-        date: '2026年11月25日',
-        label: '3回目来館（雨の日ボーナス・ポイント2倍）',
-        pointsEarned: bonusPt,
-        isRainyDay: true,
-      },
-      ...prev,
-    ]);
+    const newRecord: VisitRecord = {
+      id: `v-rain-${Date.now()}`,
+      date: '2026年12月02日',
+      label: '雨の日ボーナス来館（ポイント2倍）',
+      pointsEarned: bonusPt,
+      isRainyDay: true,
+    };
+    setVisitHistory((prev) => [newRecord, ...prev]);
 
     setCelebration({
       title: willRankUp
-        ? '雨の日チェックイン＆ゴールドランク昇格！'
-        : '雨の日チェックイン完了！',
-      subtitle:
-        '奥州宇宙遊学館へようこそ！雨の日ボーナス特典をすべて獲得しました！',
+        ? '来館チェックイン＆ゴールドランク昇格'
+        : '雨の日来館チェックイン完了',
+      subtitle: '雨の日来館特典（ポイント2倍・限定バッジ）を獲得しました。',
       pointsAdded: bonusPt,
-      newTotalPoints: nextPoints,
+      newTotalEarnedPoints: nextTotalEarned,
       rankUpTo: willRankUp ? 'ゴールド' : undefined,
-      unlockedBadges: unlockedRainyBadge ? [unlockedRainyBadge] : undefined,
+      unlockedBadges: res.unlockedBadge ? [res.unlockedBadge] : undefined,
       stampProgress: {
         current: nextStamps,
         max: INITIAL_USER_PROFILE.maxStamps,
       },
       extraNote:
-        '来館履歴に「2026年11月25日・雨の日ボーナス」を追加しました。',
+        '来館履歴に「2026年12月02日・雨の日ボーナス来館」を追加しました。',
     });
   };
 
-  // 通知の選択（既読化）
+  // 通知選択（既読化）
   const handleSelectNotification = (id: string) => {
     setSelectedNotificationId(id);
     setNotifications((prev) =>
@@ -364,57 +345,83 @@ export function App() {
     );
   };
 
-  // すべて既読にする
+  // すべて既読
   const handleMarkAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
   };
 
-  // 通知詳細から関連画面へワンクリック遷移
+  // 通知から関連画面へ遷移
   const handleNavigateFromNotification = (item: NotificationItem) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
     );
-    setActiveTab(item.targetTab);
-
-    if (item.targetTab === 'quiz') {
-      setGradeFilter(item.targetGradeFilter ?? 'すべて');
-      setGenreFilter(item.targetGenreFilter ?? 'すべて');
-      setBookmarkOnly(false);
-      if (item.targetQuizId) {
-        setSelectedQuizId(item.targetQuizId);
-      }
+    if (item.targetGradeFilter) {
+      setGradeFilter(item.targetGradeFilter);
     }
+    if (item.targetGenreFilter) {
+      setGenreFilter(item.targetGenreFilter);
+    }
+    if (item.targetQuizId) {
+      setSelectedQuizId(item.targetQuizId);
+    }
+    setActiveTab(item.targetTab);
+  };
+
+  // デモ状態リセット
+  const handleResetDemo = () => {
+    setActiveTab('quiz');
+    setTotalEarnedPoints(INITIAL_USER_PROFILE.initialTotalEarnedPoints);
+    setAvailablePoints(INITIAL_USER_PROFILE.initialAvailablePoints);
+    setHasReachedGold(false);
+    setStreak(INITIAL_USER_PROFILE.initialStreak);
+    setCorrectTotal(INITIAL_USER_PROFILE.initialCorrectTotal);
+    setStamps(INITIAL_USER_PROFILE.initialStamps);
+    setBadges(INITIAL_BADGES);
+    setFavoriteBadgeIds(INITIAL_FAVORITE_BADGE_IDS);
+    setVisitHistory(INITIAL_VISIT_HISTORY);
+    setCoupons(INITIAL_COUPONS);
+    setNotifications(INITIAL_NOTIFICATIONS);
+    setSelectedNotificationId(INITIAL_NOTIFICATIONS[0].id);
+    setGradeFilter('すべて');
+    setGenreFilter('すべて');
+    setBookmarkOnly(false);
+    setSelectedQuizId(QUIZ_DATA[0].id);
+    setBookmarkedIds(['q-geo-1']);
+    setAnsweredResults({});
+    setQrUnlocked(false);
+    setHasCheckedInToday(false);
+    setIsBarcodeModalOpen(false);
+    setIsQrModalOpen(false);
+    setActiveCouponModalId(null);
+    setCelebration(null);
   };
 
   return (
-    <div className="relative min-h-screen text-slate-100">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#E2E8F0] sm:p-4">
       <StarfieldBackground />
 
-      <div className="relative z-10 flex min-h-screen flex-col">
+      {/* スマホアプリ専用固定枠（幅390px × 高さ844px） */}
+      <div className="relative z-10 flex h-[100dvh] w-full max-w-[390px] flex-col overflow-hidden bg-[#F8FAFC] sm:h-[844px] sm:rounded-[28px] sm:border sm:border-[#CBD5E1]">
+        {/* 上部コンパクトタイトルバー */}
         <Header
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          unreadCount={unreadCount}
           userName={INITIAL_USER_PROFILE.name}
-          gradeLabel={INITIAL_USER_PROFILE.gradeLabel}
+          gradeLabel={INITIAL_USER_PROFILE.grade}
           rank={rank}
-          points={points}
+          availablePoints={availablePoints}
           onResetDemo={handleResetDemo}
+          onOpenBarcodeModal={() => setIsBarcodeModalOpen(true)}
         />
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6 lg:px-8">
+        {/* メインコンテンツエリア（1カラム縦スクロール） */}
+        <main className="flex-1 overflow-y-auto p-4">
           {activeTab === 'quiz' && (
             <QuizScreen
               questions={QUIZ_DATA}
               gradeFilter={gradeFilter}
               genreFilter={genreFilter}
               bookmarkOnly={bookmarkOnly}
-              onChangeGradeFilter={(grade) => {
-                setGradeFilter(grade);
-              }}
-              onChangeGenreFilter={(genre) => {
-                setGenreFilter(genre);
-              }}
+              onChangeGradeFilter={setGradeFilter}
+              onChangeGenreFilter={setGenreFilter}
               onToggleBookmarkOnly={() => setBookmarkOnly((prev) => !prev)}
               selectedQuizId={selectedQuizId}
               onSelectQuizId={setSelectedQuizId}
@@ -424,9 +431,11 @@ export function App() {
               onAnswerQuiz={handleAnswerQuiz}
               qrUnlocked={qrUnlocked}
               onOpenQrScanner={() => setIsQrModalOpen(true)}
+              onOpenBarcodeModal={() => setIsBarcodeModalOpen(true)}
               firstInstallCoupon={firstInstallCoupon}
               onOpenCoupon={(coupon) => setActiveCouponModalId(coupon.id)}
-              points={points}
+              totalEarnedPoints={totalEarnedPoints}
+              availablePoints={availablePoints}
               goldThreshold={INITIAL_USER_PROFILE.goldThreshold}
               rank={rank}
               streak={streak}
@@ -440,9 +449,10 @@ export function App() {
             <MemberCardScreen
               memberId={INITIAL_USER_PROFILE.memberId}
               userName={INITIAL_USER_PROFILE.name}
-              gradeLabel={INITIAL_USER_PROFILE.gradeLabel}
+              gradeLabel={INITIAL_USER_PROFILE.grade}
               rank={rank}
-              points={points}
+              totalEarnedPoints={totalEarnedPoints}
+              availablePoints={availablePoints}
               stamps={stamps}
               maxStamps={INITIAL_USER_PROFILE.maxStamps}
               badges={badges}
@@ -467,21 +477,44 @@ export function App() {
             />
           )}
         </main>
+
+        {/* 下部固定タブバー */}
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          unreadCount={unreadCount}
+        />
       </div>
 
-      {/* 各種モーダル */}
+      {/* クイック会員証バーコードモーダル */}
+      <MemberBarcodeModal
+        isOpen={isBarcodeModalOpen}
+        onClose={() => setIsBarcodeModalOpen(false)}
+        memberId={INITIAL_USER_PROFILE.memberId}
+        userName={INITIAL_USER_PROFILE.name}
+        gradeLabel={INITIAL_USER_PROFILE.grade}
+        rank={rank}
+        totalEarnedPoints={totalEarnedPoints}
+        availablePoints={availablePoints}
+        hasCheckedInToday={hasCheckedInToday}
+        onRainyDayCheckIn={handleRainyDayCheckIn}
+      />
+
+      {/* QRスキャナーモーダル */}
       <QrScannerModal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
         onScanComplete={handleQrScanComplete}
       />
 
+      {/* クーポン提示モーダル */}
       <CouponModal
         coupon={activeCouponModal}
         onClose={() => setActiveCouponModalId(null)}
         onUseCoupon={handleUseCoupon}
       />
 
+      {/* 達成・昇格通知モーダル */}
       <CelebrationModal
         payload={celebration}
         onClose={() => setCelebration(null)}

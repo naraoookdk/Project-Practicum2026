@@ -7,10 +7,10 @@ interface BadgeIconProps {
   className?: string;
 }
 
-// バッジ種別ごとの線画アイコン描画ヘルパー（ストローク幅 1.75px で統一）
+// バッジ種別ごとの線画アイコン描画ヘルパー（ストローク幅 1.75px 統一）
 export const BadgeIcon: React.FC<BadgeIconProps> = ({
   iconKey,
-  className = 'h-6 w-6',
+  className = 'h-5 w-5',
 }) => {
   const strokeWidth = 1.75;
   switch (iconKey) {
@@ -27,44 +27,33 @@ export const BadgeIcon: React.FC<BadgeIconProps> = ({
   }
 };
 
-// バッジのアクセントカラー定義（発光表現を排し、明確な境界線と落ち着いた背景色で統一）
+// 白基調UI向けのバッジアクセントカラー定義
 export const BADGE_COLOR_CLASSES: Record<
   Badge['accentColor'],
   {
     bg: string;
     border: string;
     text: string;
-    chip: string;
   }
 > = {
-  cyan: {
-    bg: 'bg-[#0EA5E9]/10',
-    border: 'border-[#0EA5E9]/40',
-    text: 'text-[#38BDF8]',
-    chip: 'bg-[#0EA5E9]/15 text-[#38BDF8] border-[#0EA5E9]/40',
+  navy: {
+    bg: 'bg-[#EFF6FF]',
+    border: 'border-[#BFDBFE]',
+    text: 'text-[#1E3A8A]',
   },
-  purple: {
-    bg: 'bg-[#38BDF8]/10',
-    border: 'border-[#38BDF8]/40',
-    text: 'text-[#38BDF8]',
-    chip: 'bg-[#38BDF8]/15 text-[#38BDF8] border-[#38BDF8]/40',
-  },
-  sky: {
-    bg: 'bg-[#0EA5E9]/10',
-    border: 'border-[#0EA5E9]/40',
-    text: 'text-[#38BDF8]',
-    chip: 'bg-[#0EA5E9]/15 text-[#38BDF8] border-[#0EA5E9]/40',
-  },
-  amber: {
-    bg: 'bg-[#D97706]/15',
-    border: 'border-[#D97706]/50',
-    text: 'text-[#F59E0B]',
-    chip: 'bg-[#D97706]/15 text-[#F59E0B] border-[#D97706]/50',
+  gold: {
+    bg: 'bg-[#FFFBEB]',
+    border: 'border-[#FDE68A]',
+    text: 'text-[#B45309]',
   },
   emerald: {
-    bg: 'bg-[#10B981]/15',
-    border: 'border-[#10B981]/40',
-    text: 'text-[#10B981]',
-    chip: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40',
+    bg: 'bg-[#ECFDF5]',
+    border: 'border-[#A7F3D0]',
+    text: 'text-[#047857]',
+  },
+  slate: {
+    bg: 'bg-[#F8FAFC]',
+    border: 'border-[#E2E8F0]',
+    text: 'text-[#334155]',
   },
 };

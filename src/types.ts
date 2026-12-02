@@ -4,15 +4,15 @@ export type TabId = 'quiz' | 'card' | 'notifications';
 
 export type GradeFilter =
   | 'すべて'
-  | '小学4年（月と星）'
-  | '小学6年（月と太陽）'
+  | '中学1年（大地の変化）'
+  | '中学2年（天気の変化）'
   | '中学3年（地球と宇宙）';
 
 export type GenreFilter =
   | 'すべて'
-  | '宇宙'
-  | '星座'
-  | '科学'
+  | '宇宙・天文'
+  | '大地・地質'
+  | '気象・科学'
   | 'イベント限定';
 
 export type Rank = 'シルバー' | 'ゴールド';
@@ -40,7 +40,7 @@ export interface Badge {
   description: string;
   unlockCondition: string;
   iconKey: 'rocket' | 'sparkles' | 'rain' | 'qr' | 'globe';
-  accentColor: 'cyan' | 'purple' | 'sky' | 'amber' | 'emerald';
+  accentColor: 'navy' | 'gold' | 'emerald' | 'slate';
   unlocked: boolean;
   unlockedAt?: string;
 }
@@ -71,7 +71,7 @@ export interface NotificationItem {
   summary: string;
   body: string;
   date: string;
-  category: 'イベント' | 'お得情報' | '学習記録' | '新着クイズ';
+  category: 'イベント' | '科学のお話' | 'お得情報';
   isRead: boolean;
   actionLabel: string;
   targetTab: TabId;
@@ -92,7 +92,7 @@ export interface CelebrationPayload {
   title: string;
   subtitle: string;
   pointsAdded?: number;
-  newTotalPoints?: number;
+  newTotalEarnedPoints?: number;
   rankUpTo?: Rank;
   unlockedBadges?: Badge[];
   stampProgress?: {

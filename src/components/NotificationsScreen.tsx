@@ -1,14 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   CalendarClock,
   CheckCheck,
   CloudRain,
-  Flame,
-  GraduationCap,
-  MailOpen,
   Sparkles,
+  Telescope,
 } from 'lucide-react';
 import type { NotificationItem } from '../types';
 
@@ -24,23 +23,18 @@ const getCategoryBadge = (category: NotificationItem['category']) => {
   switch (category) {
     case 'イベント':
       return {
-        style: 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]',
+        style: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1E3A8A]',
         icon: <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />,
+      };
+    case '科学のお話':
+      return {
+        style: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+        icon: <Telescope className="h-3.5 w-3.5" strokeWidth={1.75} />,
       };
     case 'お得情報':
       return {
-        style: 'border-[#D97706]/50 bg-[#D97706]/10 text-[#F59E0B]',
+        style: 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
         icon: <CloudRain className="h-3.5 w-3.5" strokeWidth={1.75} />,
-      };
-    case '学習記録':
-      return {
-        style: 'border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]',
-        icon: <Flame className="h-3.5 w-3.5" strokeWidth={1.75} />,
-      };
-    case '新着クイズ':
-      return {
-        style: 'border-[#0EA5E9]/40 bg-[#0EA5E9]/10 text-[#38BDF8]',
-        icon: <GraduationCap className="h-3.5 w-3.5" strokeWidth={1.75} />,
       };
   }
 };
@@ -52,142 +46,131 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
   onMarkAllRead,
   onNavigateFromNotification,
 }) => {
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const unreadCount = notifications.filter((n) => !n.isRead).length;
   const selectedItem =
     notifications.find((n) => n.id === selectedId) ?? notifications[0];
 
-  return (
-    <div className="space-y-6">
-      {/* ヘッダーバー */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#2A3441] bg-[#161F30] p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#2A3441] bg-[#0D131F] text-[#38BDF8]">
-            <Bell className="h-5 w-5" strokeWidth={1.75} />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-[#F1F5F9]">
-              お知らせ・イベント通知
-            </h2>
-            <p className="mt-0.5 text-sm text-[#94A3B8]">
-              観望会イベントや雨の日ポイント2倍デーなど、来館・学習に関するお知らせを確認できます。
-            </p>
-          </div>
-        </div>
-
+  if (isDetailOpen && selectedItem) {
+    const cat = getCategoryBadge(selectedItem.category);
+    return (
+      <div className="space-y-4">
         <button
           type="button"
-          disabled={unreadCount === 0}
-          onClick={onMarkAllRead}
-          className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-colors ${
-            unreadCount > 0
-              ? 'border-[#38BDF8] bg-[#0D131F] text-[#38BDF8] hover:bg-[#38BDF8]/10'
-              : 'cursor-not-allowed border-[#2A3441] bg-[#0D131F] text-[#94A3B8]/50'
-          }`}
+          onClick={() => setIsDetailOpen(false)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-bold text-[#334155] transition-colors hover:bg-[#F8FAFC]"
         >
-          <CheckCheck className="h-4 w-4" strokeWidth={1.75} />
-          <span>すべて既読にする（未読 {unreadCount}件）</span>
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          <span>お知らせ一覧に戻る</span>
         </button>
+
+        <article className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-bold ${cat.style}`}
+            >
+              {cat.icon}
+              {selectedItem.category}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
+              <CalendarClock className="h-3.5 w-3.5" strokeWidth={1.75} />
+              {selectedItem.date}
+            </span>
+          </div>
+
+          <h2 className="mt-3 text-base font-bold leading-snug text-[#0F172A]">
+            {selectedItem.title}
+          </h2>
+
+          <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-[1.7] text-[#0F172A]">
+            {selectedItem.body}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigateFromNotification(selectedItem)}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] py-3 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#1E40AF]"
+          >
+            <span>{selectedItem.actionLabel}</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
+          </button>
+        </article>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* ヘッダー */}
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#0F172A]">
+            <Bell className="h-4 w-4 text-[#1E3A8A]" strokeWidth={1.75} />
+            <span>お知らせ・イベント情報</span>
+          </h2>
+          <button
+            type="button"
+            disabled={unreadCount === 0}
+            onClick={onMarkAllRead}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${
+              unreadCount > 0
+                ? 'border-[#1E3A8A] bg-[#FFFFFF] text-[#1E3A8A] hover:bg-[#EFF6FF]'
+                : 'cursor-not-allowed border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8]'
+            }`}
+          >
+            <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>すべて既読（{unreadCount}）</span>
+          </button>
+        </div>
+        <p className="mt-1 text-xs text-[#334155]">
+          奥州宇宙遊学館の企画展・ガイドツアー・ワークショップ等の最新情報です。
+        </p>
       </div>
 
-      {/* 2カラム：左リスト / 右詳細 */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* 通知リスト（左5カラム） */}
-        <div className="space-y-3 lg:col-span-5">
-          {notifications.map((item) => {
-            const isSelected = selectedItem?.id === item.id;
-            const cat = getCategoryBadge(item.category);
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectNotification(item.id)}
-                className={`w-full rounded-xl border p-5 text-left transition-colors ${
-                  isSelected
-                    ? 'border-[#38BDF8] bg-[#161F30]'
-                    : item.isRead
-                      ? 'border-[#2A3441] bg-[#161F30]/60 hover:border-[#94A3B8]/50 hover:bg-[#161F30]'
-                      : 'border-[#D97706]/60 bg-[#161F30] hover:border-[#F59E0B]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-bold ${cat.style}`}
-                  >
-                    {cat.icon}
-                    {item.category}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-[#94A3B8]">{item.date}</span>
-                    {!item.isRead && (
-                      <span className="inline-flex items-center rounded bg-[#EF4444] px-2 py-0.5 text-[11px] font-bold text-[#F1F5F9]">
-                        未読
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <h3 className="mt-3 text-base font-bold text-[#F1F5F9]">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#94A3B8]">
-                  {item.summary}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 通知詳細エリア（右7カラム） */}
-        <div className="lg:col-span-7">
-          {selectedItem ? (
-            <div className="flex h-full flex-col justify-between rounded-xl border border-[#2A3441] bg-[#161F30] p-6 sm:p-8">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-bold ${
-                      getCategoryBadge(selectedItem.category).style
-                    }`}
-                  >
-                    {getCategoryBadge(selectedItem.category).icon}
-                    {selectedItem.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#94A3B8]">
-                    <CalendarClock className="h-4 w-4" strokeWidth={1.75} />
-                    {selectedItem.date}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 text-xl leading-snug font-bold text-[#F1F5F9] sm:text-2xl">
-                  {selectedItem.title}
-                </h3>
-
-                <div className="mt-5 rounded-xl border border-[#2A3441] bg-[#0D131F] p-5 text-base leading-[1.7] text-[#F1F5F9]">
-                  {selectedItem.body}
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#2A3441] pt-6">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#94A3B8]">
-                  <MailOpen
-                    className="h-4 w-4 text-[#10B981]"
-                    strokeWidth={1.75}
-                  />
-                  <span>既読になりました</span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigateFromNotification(selectedItem)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#38BDF8] px-5 py-3 text-sm font-bold text-[#0D131F] transition-colors hover:bg-[#0EA5E9]"
+      {/* お知らせリスト */}
+      <div className="space-y-2.5">
+        {notifications.map((item) => {
+          const cat = getCategoryBadge(item.category);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onSelectNotification(item.id);
+                setIsDetailOpen(true);
+              }}
+              className={`w-full rounded-xl border p-4 text-left transition-colors ${
+                item.isRead
+                  ? 'border-[#E2E8F0] bg-[#FFFFFF] hover:bg-[#F8FAFC]'
+                  : 'border-[#1E3A8A]/40 bg-[#EFF6FF]/40 hover:bg-[#EFF6FF]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-bold ${cat.style}`}
                 >
-                  <span>{selectedItem.actionLabel}</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
-                </button>
+                  {cat.icon}
+                  {item.category}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-[#64748B]">{item.date}</span>
+                  {!item.isRead && (
+                    <span className="rounded bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-[#FFFFFF]">
+                      未読
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          ) : null}
-        </div>
+
+              <h3 className="mt-2 text-sm font-bold leading-snug text-[#0F172A]">
+                {item.title}
+              </h3>
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#334155]">
+                {item.summary}
+              </p>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
